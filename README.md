@@ -1,16 +1,25 @@
-# React + Vite
+# PickMyTeacher — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+PickMyTeacher is an online platform that helps students find English teachers based on their learning needs and preferences.
 
-Currently, two official plugins are available:
+### Features
+- Browse English teachers
+- Search and filter teachers
+- View teacher profiles
+- Send consultation requests
+- User authentication
+- Responsive web interface
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Tech Stack
+- React
+- JavaScript
+- Vite
+- CSS
 
-## React Compiler
+### Live Website
+https://seonbaeon-frontend.onrender.com
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Team Members
+- Shormily Das — 2024991215
+- Hannan Shaifullah — 2024691290
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
