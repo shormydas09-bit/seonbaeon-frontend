@@ -3089,8 +3089,10 @@ function TeacherWorkspace({ currentUser, handleLogout }) {
       return;
     }
     if (profileResult?.profile === "NOT_CREATED") {
-      setError("We could not find a teacher profile linked to this login. Your existing profile has not been deleted. Please do not submit a new application until the profile link is checked.");
-      setProfile(old => ({ ...old, _profileLinkMissing: true }));
+      // A newly registered teacher has no profile yet. This is the normal
+      // first-application state, so allow the teacher to create one.
+      setProfile(old => ({ ...old, _profileLinkMissing: false }));
+      setError("");
     } else if (profileResult) {
       setProfile(old => ({ ...old, ...profileResult, _profileLinkMissing: false }));
       setError("");
@@ -3127,10 +3129,6 @@ function TeacherWorkspace({ currentUser, handleLogout }) {
   function change(e) { setProfile(p => ({ ...p, [e.target.name]: e.target.value })); }
   async function saveProfile(e) {
     e.preventDefault();
-    if (profile._profileLinkMissing) {
-      setError("Your existing teacher profile could not be linked to this login. Please do not create a replacement profile; the account link must be repaired first.");
-      return;
-    }
     setBusy(true); setError(""); setNotice("");
     try {
       let nextProfile = { ...profile };
