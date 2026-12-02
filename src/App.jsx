@@ -60,6 +60,26 @@ function safeExternalUrl(value) {
   }
 }
 
+// Cloudinary may store uploaded MP4 files with HEVC/H.265 video.
+// Deliver those files as broadly compatible H.264 MP4 for browser playback.
+function getCompatibleVideoUrl(value) {
+  const safeUrl = safeExternalUrl(value);
+  if (!safeUrl) return "";
+  try {
+    const url = new URL(safeUrl);
+    if (!url.hostname.endsWith("cloudinary.com")) return safeUrl;
+    const marker = "/video/upload/";
+    const markerIndex = url.pathname.indexOf(marker);
+    if (markerIndex === -1) return safeUrl;
+    const afterUpload = url.pathname.slice(markerIndex + marker.length);
+    if (/^(vc_[^/]+)\//.test(afterUpload)) return safeUrl;
+    url.pathname = url.pathname.slice(0, markerIndex + marker.length) + "vc_h264:baseline/" + afterUpload;
+    return url.href;
+  } catch {
+    return safeUrl;
+  }
+}
+
 function safeImageUrl(value) {
   if (typeof value !== "string" || !value.trim()) return "";
   try {
@@ -2010,7 +2030,7 @@ function TeacherProfile({
                             onError={() => setVideoPlaybackError(true)}
                           >
                             <source
-                              src={safeExternalUrl(selectedVideo.videoUrl) || undefined}
+                              src={getCompatibleVideoUrl(selectedVideo.videoUrl) || undefined}
                               type="video/mp4"
                             />
                             Your browser does not support the video tag.
@@ -3427,7 +3447,7 @@ function TeacherWorkspace({ currentUser, handleLogout }) {
           <button className="signup-btn teacher-demo-submit" disabled={busy || videos.length>=2}>{busy?(videoMode==="upload"?"Uploading...":"Saving..."):"Save demo video"}</button>
             </form>
           </details>
-          <div className="teacher-demo-list">{videos.length===0 ? <div className="teacher-demo-empty">No demo videos yet. Add one to help students see your teaching style.</div> : videos.map(v=>{const videoId=getYouTubeVideoId(v.videoUrl);const isUploaded=v.videoType==="uploaded";return <article className="teacher-demo-item" key={v.id}><div className="teacher-demo-item-heading"><span className="teacher-demo-play">▶</span><div className="teacher-demo-item-copy"><strong>{v.title}</strong><small>{isUploaded?"Uploaded video":"YouTube demo"}</small></div><button type="button" disabled={busy} onClick={()=>deleteVideo(v.id)} className="teacher-demo-delete">Remove</button></div><details className="teacher-demo-preview"><summary>Watch preview</summary>{isUploaded ? <video controls playsInline preload="metadata" src={v.videoUrl} /> : videoId ? <iframe title={v.title} src={"https://www.youtube.com/embed/"+videoId} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> : <p>Preview unavailable. <a href={safeExternalUrl(v.videoUrl) || undefined} target="_blank" rel="noreferrer">Watch video</a></p>}</details></article>})}</div>
+          <div className="teacher-demo-list">{videos.length===0 ? <div className="teacher-demo-empty">No demo videos yet. Add one to help students see your teaching style.</div> : videos.map(v=>{const videoId=getYouTubeVideoId(v.videoUrl);const isUploaded=v.videoType==="uploaded";return <article className="teacher-demo-item" key={v.id}><div className="teacher-demo-item-heading"><span className="teacher-demo-play">▶</span><div className="teacher-demo-item-copy"><strong>{v.title}</strong><small>{isUploaded?"Uploaded video":"YouTube demo"}</small></div><button type="button" disabled={busy} onClick={()=>deleteVideo(v.id)} className="teacher-demo-delete">Remove</button></div><details className="teacher-demo-preview"><summary>Watch preview</summary>{isUploaded ? <video controls playsInline preload="metadata" src={getCompatibleVideoUrl(v.videoUrl)} /> : videoId ? <iframe title={v.title} src={"https://www.youtube.com/embed/"+videoId} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> : <p>Preview unavailable. <a href={safeExternalUrl(v.videoUrl) || undefined} target="_blank" rel="noreferrer">Watch video</a></p>}</details></article>})}</div>
         </div>
       </section>}
       <section className="teacher-dashboard-section teacher-dashboard-help"><div><span className="teacher-dashboard-eyebrow">GROW YOUR REACH</span><h2>More students start with a strong profile.</h2><p>Keep your centre information, course details and demo lessons accurate so families can make a confident choice.</p></div><button type="button" className="signup-btn" onClick={()=>document.querySelector(".teacher-profile-form")?.scrollIntoView({behavior:"smooth",block:"start"})}>Update my profile</button></section>
